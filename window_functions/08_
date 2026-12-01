@@ -1,0 +1,17 @@
+--Đề khoảng cách ngày giữa hai đơn của cùng một khách
+--Cách làm: CTE + LAG/LEAD
+--Bài mẫu:
+WITH DonKhach AS (
+       SELECT c.CompanyName, o.OrderID, o.OrderDate,
+             LAG(o.OrderDate) OVER (PARTITION BY o.CustomerID
+             ORDER BY o.OrderDate, o.OrderID) AS DonTruoc,
+             LEAD(o.OrderDate) OVER (PARTITION BY o.CustomerID
+       ORDER BY o.OrderDate, o.OrderID) AS DonSau
+       FROM dbo.Orders o
+       JOIN dbo.Customers c ON c.CustomerID = o.CustomerID
+       WHERE c.CustomerID IN (N'ALFKI', N'ANATR')
+)
+      SELECT CompanyName, OrderID, OrderDate, DonTruoc, DonSau,
+             DATEDIFF(DAY, DonTruoc, OrderDate) AS SoNgayCach
+      FROM DonKhach
+      ORDER BY CompanyName, OrderDate, OrderID;
