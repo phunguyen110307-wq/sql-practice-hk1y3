@@ -1,0 +1,31 @@
+--Đề  [Trung bình] Tính số ngày từ đơn trước đến đơn hiện tại cho mỗi khách, rồi tìm khách có khoảng
+cách trung bình lớn nhất.
+Cách nghĩ: Dùng 4 CTE gộp lại để tính, dùng AVG+GROUP BY + ROW_NMUBER
+Chỗ sai: 1. Gộp nhầm khoảng cách theo đơn thay vì theo khách
+         2. Tính trung bình ở sai tầng.
+WITH DonKhach AS (
+    SELECT O.CustomerID, O.OrderDate,
+           LAG(O.OrderDate) OVER (PARTITION BY O.CustomerID
+                                  ORDER BY O.OrderDate, O.OrderID) AS DonTruoc
+    FROM dbo.Orders O
+),
+KhoangCach AS (
+    SELECT CustomerID,
+           DATEDIFF(DAY, DonTruoc, OrderDate) AS SoNgayCach
+    FROM DonKhach
+),
+TrungBinh AS (
+    SELECT CustomerID,
+           AVG(CAST(SoNgayCach AS FLOAT)) AS KhoangCachTB
+    FROM KhoangCach
+    GROUP BY CustomerID
+    HAVING COUNT(SoNgayCach) > 0
+),
+Xep AS (
+    SELECT CustomerID, KhoangCachTB,
+           ROW_NUMBER() OVER (ORDER BY KhoangCachTB DESC, CustomerID) AS T
+    FROM TrungBinh
+)
+SELECT CustomerID, KhoangCachTB
+FROM Xep
+WHERE T = 1;
