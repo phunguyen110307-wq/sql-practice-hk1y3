@@ -1,0 +1,27 @@
+--Đề [Nâng cao] Xếp hạng khách theo số đơn đã giao, và chỉ giữ khách thuộc top 3 của mỗi quốc gia
+(Country).
+--Cách nghĩ: dùng CTE + ROW_NUMBER() + PARTITION BY / ORDER BY
+--Chỗ sai: lúc đầu không dùng hàm count mà cứ cố nhét vô ROW_NUMBER 
+WITH TONG_DON AS (
+        SELECT 
+            C.CustomerID, 
+            COUNT(O.[OrderID]) AS TongSoDon,C.Country
+        FROM [dbo].[Customers] C
+        JOIN [dbo].[Orders] O ON O.CustomerID = C.CustomerID
+        WHERE O.ShippedDate IS NOT NULL
+        GROUP BY C.CustomerID,C.Country
+
+),
+G AS (
+        SELECT CustomerID, Country,TongSoDon,
+               ROW_NUMBER() OVER (PARTITION BY Country ORDER BY TongSoDon DESC, CustomerID) AS H
+        FROM TONG_DON
+
+)
+SELECT Country,CustomerID,TongSoDon
+FROM G
+where h <=3
+order by Country;
+
+
+
