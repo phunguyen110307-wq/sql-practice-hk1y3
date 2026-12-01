@@ -1,0 +1,13 @@
+WITH S as (
+    SELECT C.CategoryID,C.CategoryName,P.[ProductName],P.[ProductID],
+           DENSE_RANK () OVER (PARTITION BY C.[CategoryID] ORDER BY SUM(OD.[Quantity]) DESC) AS T
+    FROM [dbo].[Products] P 
+    JOIN [dbo].[Categories] C ON P.CategoryID = C.CategoryID
+    JOIN [dbo].[Order Details] OD ON P.ProductID = OD.ProductID
+    GROUP BY C.CategoryID,C.CategoryName,P.[ProductName],P.[ProductID]
+
+)
+
+SELECT CategoryName, ProductName
+FROM S 
+WHERE T = 2;
