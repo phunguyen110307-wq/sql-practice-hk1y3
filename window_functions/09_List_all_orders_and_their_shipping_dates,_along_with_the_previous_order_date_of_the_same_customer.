@@ -1,0 +1,12 @@
+--Đề  [Cơ bản] Liệt kê đơn hàng và ngày giao hàng, kèm ngày đơn trước của cùng khách.
+--Cách nghĩ: Dùng CTE + LAG +PARTITION BY/ ORDER BY
+--Chỗ sai: nhầm giữa ShippedDate và OrderDate
+WITH S AS (
+     SELECT [OrderID],[ShippedDate],[CustomerID],[OrderDate],
+            LAG(OrderDate) OVER (PARTITION BY [CustomerID] ORDER BY OrderDate, OrderID) AS NgayDonTruoc
+     FROM [dbo].[Orders]
+
+)
+SELECT [OrderID],[ShippedDate],[CustomerID], NgayDonTruoc
+FROM S 
+ORDER BY CustomerID, OrderDate, OrderID;
