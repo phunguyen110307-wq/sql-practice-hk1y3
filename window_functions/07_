@@ -1,0 +1,16 @@
+--Đề  doanh thu tháng này so với tháng trước
+--Cách làm: Dùng CTE + LAG
+--Câu mẫu:
+WITH DoanhThuThang AS (
+ SELECT YEAR(o.OrderDate) AS Nam,
+ MONTH(o.OrderDate) AS Thang,
+ SUM(od.UnitPrice * od.Quantity * (1 - CAST(od.Discount AS DECIMAL(4,2)))) AS DoanhThu
+ FROM dbo.Orders o
+ JOIN dbo.[Order Details] od ON od.OrderID = o.OrderID
+ GROUP BY YEAR(o.OrderDate), MONTH(o.OrderDate)
+)
+SELECT Nam, Thang, DoanhThu,
+ LAG(DoanhThu) OVER (ORDER BY Nam, Thang) AS ThangTruoc,
+ DoanhThu - LAG(DoanhThu) OVER (ORDER BY Nam, Thang) AS ChenhLech
+FROM DoanhThuThang
+ORDER BY Nam, Thang;
