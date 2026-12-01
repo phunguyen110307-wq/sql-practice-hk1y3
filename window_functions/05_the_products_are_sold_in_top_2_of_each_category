@@ -1,3 +1,7 @@
+--Đề Với mỗi danh mục, lấy sản phẩm có số lượng bán ra cao thứ hai. Xử lý trường hợp
+hòa bằng DENSE_RANK.
+--Cách nghĩ: dùng CTE để lấy ra toàn bộ sp + lượng bán, rồi dùng where ở 
+--Chỗ sai: nhầm lẫn UnitSinstock là lượng sp bán ra
 WITH S as (
     SELECT C.CategoryID,C.CategoryName,P.[ProductName],P.[ProductID],
            DENSE_RANK () OVER (PARTITION BY C.[CategoryID] ORDER BY SUM(OD.[Quantity]) DESC) AS T
