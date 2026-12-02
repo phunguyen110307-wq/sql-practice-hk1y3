@@ -1,0 +1,65 @@
+--Đề [Nâng cao] Với mỗi khách, tính tỷ lệ tổng lũy kế so với tổng tiền toàn bộ đơn của khách, làm tròn
+2 chữ số thập phân.
+--Cách nghĩ: Dùng CTE + 
+--Chỗ sai: lộn hàm SUM VÀ AVG
+
+```
+WITH TongTien AS (
+     SELECT o.CustomerID, 
+            SUM(od.UnitPrice * od.Quantity * (1 - CAST(od.Discount AS DECIMAL(4,2)))) AS Tong
+     FROM [dbo].[Orders] O
+     JOIN [dbo].[Order Details] OD ON O.OrderID = OD.OrderID
+     GROUP BY   o.CustomerID
+),
+TongDon AS (
+    SELECT o.OrderID, o.CustomerID, o.OrderDate,
+           SUM(od.UnitPrice * od.Quantity * (1 - CAST(od.Discount AS DECIMAL(4,2)))) AS TongTien
+    FROM [dbo].[Orders] O
+    JOIN [dbo].[Order Details] OD ON O.OrderID = OD.OrderID
+    GROUP BY o.OrderID, o.CustomerID, o.OrderDate
+),
+TongLK AS ( 
+     SELECT c.CompanyName, tD.OrderDate, tD.TongTien,C.CustomerID,td.OrderID,
+       SUM(tD.TongTien) OVER (PARTITION BY tD.CustomerID
+                             ORDER BY tD.OrderDate, tD.OrderID
+                             ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS T
+     FROM TongDon TD
+     JOIN [dbo].[Customers] C ON TD.CustomerID = C.CustomerID
+)
+
+SELECT TT.CustomerID,tlk.OrderID,tlk.OrderDate,CAST(T/Tong AS DECIMAL(4,2)) as  [tỷ lệ tổng lũy kế so với tổng tiền toàn bộ đơn của khách]
+FROM TongTien TT
+JOIN TongLK TLK ON TLK.CustomerID = TT.CustomerID
+
+```
+
+
+```
+WITH TongTien AS (
+     SELECT o.CustomerID, 
+            SUM(od.UnitPrice * od.Quantity * (1 - CAST(od.Discount AS DECIMAL(4,2)))) AS Tong
+     FROM [dbo].[Orders] O
+     JOIN [dbo].[Order Details] OD ON O.OrderID = OD.OrderID
+     GROUP BY   o.CustomerID
+),
+TongDon AS (
+    SELECT o.OrderID, o.CustomerID, o.OrderDate,
+           SUM(od.UnitPrice * od.Quantity * (1 - CAST(od.Discount AS DECIMAL(4,2)))) AS TongTien
+    FROM [dbo].[Orders] O
+    JOIN [dbo].[Order Details] OD ON O.OrderID = OD.OrderID
+    GROUP BY o.OrderID, o.CustomerID, o.OrderDate
+),
+TongLK AS ( 
+     SELECT c.CompanyName, tD.OrderDate, tD.TongTien,C.CustomerID,td.OrderID,
+       SUM(tD.TongTien) OVER (PARTITION BY tD.CustomerID
+                             ORDER BY tD.OrderDate, tD.OrderID
+                             ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS T
+     FROM TongDon TD
+     JOIN [dbo].[Customers] C ON TD.CustomerID = C.CustomerID
+)
+
+SELECT TT.CustomerID,tlk.OrderID,tlk.OrderDate,CAST(T/Tong AS DECIMAL(4,2)) as  [tỷ lệ tổng lũy kế so với tổng tiền toàn bộ đơn của khách]
+FROM TongTien TT
+JOIN TongLK TLK ON TLK.CustomerID = TT.CustomerID
+
+```
