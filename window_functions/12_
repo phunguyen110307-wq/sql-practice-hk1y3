@@ -1,0 +1,21 @@
+--Đề tổng lũy kế và trung bình trượt 3 đơn của mỗi khách
+--Cách nghĩ: CTE + JOIN +SUM,AVG 
+
+WITH TongDon AS (
+ SELECT o.OrderID, o.CustomerID, o.OrderDate,
+       SUM(od.UnitPrice * od.Quantity * (1 - CAST(od.Discount AS DECIMAL(4,2)))) AS TongTien
+ FROM dbo.Orders o
+ JOIN dbo.[Order Details] od ON od.OrderID = o.OrderID
+ GROUP BY o.OrderID, o.CustomerID, o.OrderDate
+)
+SELECT c.CompanyName, t.OrderDate, t.TongTien,
+     SUM(t.TongTien) OVER (PARTITION BY t.CustomerID
+     ORDER BY t.OrderDate, t.OrderID
+     ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS TongLuyKe,
+     AVG(t.TongTien) OVER (PARTITION BY t.CustomerID
+     ORDER BY t.OrderDate, t.OrderID
+     ROWS BETWEEN 2 PRECEDING AND CURRENT ROW) AS TB3Don
+FROM TongDon t
+JOIN dbo.Customers c ON c.CustomerID = t.CustomerID
+WHERE c.CustomerID IN (N'ALFKI', N'ANATR')
+ORDER BY c.CompanyName, t.OrderDate, t.OrderID;
