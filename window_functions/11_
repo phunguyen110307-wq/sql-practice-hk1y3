@@ -1,0 +1,25 @@
+--Đề [Nâng cao] Với mỗi đơn, cho biết đơn sau của cùng khách có giá trị lớn hơn hay nhỏ hơn đơn hiện
+tại (dùng LEAD và CASE).
+--Cách làm: gộp 3 kỹ thuật cùng lúc: CTE, LEAD và CASE.
+--Chỗ sai: chưa hiểu rõ bản chất hàm LEAD và chưa dùng được CASE
+WITH DonHang AS (
+    SELECT O.CustomerID, O.OrderID, O.OrderDate,
+           SUM(OD.Quantity * OD.UnitPrice * (1 - OD.Discount)) AS GiaTriDon
+    FROM dbo.Orders O
+    JOIN dbo.[Order Details] OD ON OD.OrderID = O.OrderID
+    GROUP BY O.CustomerID, O.OrderID, O.OrderDate
+),
+DonKe AS (
+    SELECT CustomerID, OrderID, OrderDate, GiaTriDon,
+           LEAD(GiaTriDon) OVER (PARTITION BY CustomerID
+                                 ORDER BY OrderDate, OrderID) AS GiaTriDonSau
+    FROM DonHang
+)
+SELECT CustomerID, OrderID, OrderDate, GiaTriDon, GiaTriDonSau,
+       CASE
+           WHEN GiaTriDonSau IS NULL  THEN N'Không có đơn sau'
+           WHEN GiaTriDonSau > GiaTriDon THEN N'Đơn sau lớn hơn'
+           WHEN GiaTriDonSau < GiaTriDon THEN N'Đơn sau nhỏ hơn'
+           ELSE N'Bằng nhau'
+       END AS SoSanh
+FROM DonKe;
