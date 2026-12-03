@@ -1,0 +1,28 @@
+--Đề [Nâng cao] Với mỗi danh mục, lấy sản phẩm có doanh thu cao nhất, kèm tỷ lệ doanh thu đó so
+với tổng doanh thu danh mục.
+--Cách làm dùng CTE LỒNG + RANK
+--Chỗ sai: nối thêm bảng DT_MoiMuc (K) vào cuối mà không có lý do gây ra tình trạng NHÂN DÒNG
+
+WITH DT_MoiMuc AS (
+     SELECT P.CategoryID, OD.ProductID, P.ProductName,
+            SUM(OD.Quantity*OD.UnitPrice*(1-OD.Discount)) AS DoanhThuMoiMuc
+     FROM [dbo].[Order Details] OD
+     JOIN [dbo].[Products] P ON P.ProductID = OD.ProductID
+     GROUP BY P.CategoryID, OD.ProductID, P.ProductName
+),
+XepHang AS (
+     SELECT CategoryID, ProductID, ProductName, DoanhThuMoiMuc,
+            RANK() OVER (PARTITION BY CategoryID ORDER BY DoanhThuMoiMuc DESC) AS Hang
+     FROM DT_MoiMuc
+),
+DT_TongDoanhMuc AS (
+     SELECT CategoryID, SUM(DoanhThuMoiMuc) AS TongDTMoiDanhMuc
+     FROM DT_MoiMuc
+     GROUP BY CategoryID
+)
+SELECT X.CategoryID, X.ProductID, X.ProductName, X.DoanhThuMoiMuc, X.Hang,
+       X.DoanhThuMoiMuc / S.TongDTMoiDanhMuc AS [Tỷ lệ doanh thu so với tổng danh mục]
+FROM XepHang X
+JOIN DT_TongDoanhMuc S ON S.CategoryID = X.CategoryID
+WHERE X.Hang = 1
+ORDER BY X.CategoryID;
