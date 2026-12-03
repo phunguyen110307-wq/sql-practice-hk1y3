@@ -1,0 +1,13 @@
+--Đề [Cơ bản] Liệt kê khách ở Germany có ít nhất một đơn đã giao (dùng EXISTS)
+--Cách làm: dùng subquery
+--Chỗ sai: Subquery EXISTS không tương quan (uncorrelated) và JOIN gây trùng dòng
+
+SELECT C.CustomerID
+FROM [dbo].[Customers] C
+WHERE C.Country = 'Germany'
+  AND EXISTS (
+      SELECT 1
+      FROM [dbo].[Orders] O
+      WHERE O.CustomerID = C.CustomerID
+        AND O.ShippedDate IS NOT NULL
+  );
