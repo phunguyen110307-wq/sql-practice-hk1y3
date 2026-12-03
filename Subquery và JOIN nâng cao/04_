@@ -1,0 +1,15 @@
+--Đề [Nâng cao] Tìm khách có số đơn lớn hơn số đơn trung bình của mọi khách (dùng subquery trong
+WHERE với một giá trị).
+--Chỗ sai: WHERE không thể dùng trực tiếp COUNT(*) của cả nhóm khách mà không GROUP BY, nên bài này phải 
+dùng GROUP BY + HAVING, không phải subquery tương quan trong WHERE.
+
+
+SELECT O.CustomerID
+FROM [dbo].[Orders] O
+GROUP BY O.CustomerID
+HAVING COUNT(*) > (
+    SELECT AVG(CAST(cnt AS FLOAT))
+    FROM (SELECT COUNT(*) AS cnt
+          FROM [dbo].[Orders]
+          GROUP BY CustomerID) T
+);
