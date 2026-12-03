@@ -1,0 +1,22 @@
+--Đề [Cơ bản] Với mỗi khách, lấy đơn có số lượng sản phẩm (tổng Quantity) nhiều nhất.
+--Cách nghĩ: Dùng CTE lồng nhau + Windown Function (RANK)
+--Chỗ sai: quên ghi DESC ở chỗ xếp hạng
+
+WITH TongSoLuong AS (
+     SELECT O.CustomerID,O.OrderID,
+            SUM(OD.Quantity) AS TongSoSP
+     FROM [dbo].[Order Details] OD
+     JOIN [dbo].[Orders] O ON OD.OrderID = O.OrderID
+     GROUP BY O.CustomerID,O.OrderID
+),
+XepHang AS (
+     SELECT CustomerID,OrderID,
+            RANK() OVER (PARTITION BY CustomerID ORDER BY TongSoSP DESC) AS Xep
+     FROM TongSoLuong
+
+)
+
+SELECT* 
+FROM XepHang
+WHERE Xep = 1
+ORDER BY CustomerID
