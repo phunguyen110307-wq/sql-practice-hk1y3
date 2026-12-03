@@ -1,0 +1,35 @@
+ -- Đề [Nâng cao] Xếp hạng khách theo doanh thu (RANK), rồi tính tỷ lệ phần trăm doanh thu của top 3
+so với tổng doanh thu.
+-- Cách nghĩ: Dùng CTE lồng nhau 
+-- Chỗ sai: quên thêm DESC ở chỗ xếp hạng
+--[Nâng cao] Xếp hạng khách theo doanh thu (RANK), rồi tính tỷ lệ phần trăm doanh thu của top 3
+--so với tổng doanh thu.
+WITH DT_CaNhan AS (
+     SELECT O.CustomerID,
+            SUM(OD.Quantity*OD.UnitPrice*(1-OD.Discount)) AS TongDTCaNhan
+     FROM [dbo].[Orders] O
+     JOIN [dbo].[Order Details] OD ON OD.OrderID = O.OrderID
+     GROUP BY O.CustomerID
+),
+XepHangDT AS (
+     SELECT CustomerID,
+            RANK() OVER (ORDER BY TongDTCaNhan DESC) Hang
+     FROM DT_CaNhan
+),
+TongDT AS (
+    SELECT SUM([UnitPrice]*[Quantity]*(1-[Discount])) AS TongDT
+    FROM [dbo].[Order Details]
+),
+TongDT_top3 AS (
+    SELECT SUM(TongDTCaNhan) as TongTop3
+    FROM  XepHangDT j
+    join DT_CaNhan G ON G.CustomerID = j.CustomerID
+    WHERE  Hang <= 3
+
+)
+
+SELECT *, ((select TongTop3 from TongDT_top3)/(select Tongdt from TongDT))*100 as [ tỷ lệ phần trăm doanh thu của top 3
+so với tổng doanh thu]
+FROM XepHangDT 
+
+
