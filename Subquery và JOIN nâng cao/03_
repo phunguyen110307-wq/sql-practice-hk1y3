@@ -1,0 +1,13 @@
+--Đề [Trung bình] Liệt kê sản phẩm có đơn giá lớn hơn đơn giá trung bình của chính danh mục của nó.
+--Cách nghĩ: Dùng subquery
+--Chỗ sai: subquery thiếu tương quan: GROUP BY P.CategoryID sai vị trí và nó tính AVG trên toàn bộ [Order Details] 
+thay vì trên các sản phẩm cùng danh mục với P
+
+SELECT P.ProductID, P.ProductName
+FROM [dbo].[Products] P
+WHERE P.UnitPrice > (
+    SELECT AVG(P2.UnitPrice)
+    FROM [dbo].[Products] P2
+    WHERE P2.CategoryID = P.CategoryID
+)
+ORDER BY P.ProductID;
