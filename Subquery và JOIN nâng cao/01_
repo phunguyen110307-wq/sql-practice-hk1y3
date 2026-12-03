@@ -1,0 +1,11 @@
+--Đề khách đã mua sản phẩm Chai (IN)
+
+SELECT c.CompanyName
+FROM dbo.Customers c
+WHERE c.CustomerID IN (
+     SELECT o.CustomerID
+     FROM dbo.Orders o
+     JOIN dbo.[Order Details] od ON od.OrderID = o.OrderID
+     WHERE od.ProductID = 1 -- 1 là Chai
+)
+ORDER BY c.CompanyName;
