@@ -1,0 +1,24 @@
+--Đề [Trung bình] Với mỗi nhân viên (Employees), đếm số đơn đã giao và xếp hạng nhân viên theo số
+đơn bằng DENSE_RANK.
+--Cách làm: Dùng CTE + DENSE_RANK
+--Chỗ sai: Quên điều kiện ShippedDate IS NOT NULL
+
+WITH SoDonDaGiao AS (
+     SELECT O.EmployeeID,
+            COUNT(O.OrderID) AS DonDaGiao
+     FROM [dbo].[Employees] E
+     JOIN [dbo].[Orders] O ON O.EmployeeID = E.EmployeeID
+     WHERE O.ShippedDate IS NOT NULL
+     GROUP BY O.EmployeeID
+),
+XepHang AS (
+    SELECT  EmployeeID,DonDaGiao,
+            DENSE_RANK() OVER (ORDER BY DonDaGiao desc) AS Hang
+    FROM SoDonDaGiao
+
+)
+
+SELECT x.EmployeeID,x.DonDaGiao,x.Hang
+FROM XepHang x
+join [dbo].[Employees] e on e.EmployeeID = x.EmployeeID
+ORDER BY X.Hang
