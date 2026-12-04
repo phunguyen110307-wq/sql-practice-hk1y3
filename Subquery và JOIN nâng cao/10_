@@ -1,0 +1,8 @@
+--Đề  [Cơ bản] Liệt kê nhân viên và số đơn họ đã xử lý, kể cả nhân viên chưa có đơn nào (LEFT JOIN).
+--Chỗ sai: Với nhân viên chưa có đơn nào, LEFT JOIN vẫn tạo ra một dòng với cột của Orders là NULL. COUNT(*) đếm dòng đó nên ra 1 thay vì 0.
+
+SELECT E.EmployeeID, E.FirstName, E.LastName,
+       COUNT(O.OrderID) AS SoDon
+FROM [dbo].[Employees] E
+LEFT JOIN [dbo].[Orders] O ON O.EmployeeID = E.EmployeeID
+GROUP BY E.EmployeeID, E.FirstName, E.LastName;
