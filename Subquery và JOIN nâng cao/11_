@@ -1,0 +1,15 @@
+--Đề [Trung bình] Tìm cặp khách hàng cùng quốc gia (SELF JOIN), không lặp cặp đảo ngược và không
+ghép một khách với chính mình.
+--Chỗ sai: thiếu điều kiện lọc và điều kiênk nối
+
+
+ SELECT C1.CustomerID AS MaKhach1,
+       C1.CompanyName AS TenKhach1,
+       C2.CustomerID AS MaKhach2,
+       C2.CompanyName AS TenKhach2,
+       C1.Country AS QuocGia
+FROM [dbo].[Customers] C1
+JOIN [dbo].[Customers] C2
+  ON C1.Country = C2.Country
+ AND C1.CustomerID < C2.CustomerID
+ORDER BY C1.Country, C1.CustomerID, C2.CustomerID;
