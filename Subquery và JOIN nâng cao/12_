@@ -1,0 +1,15 @@
+-- Đề [Nâng cao] Dùng FULL JOIN để so khớp danh sách Products với danh sách [Order Details] và liệt
+kê các dòng lệch ở cả hai phía
+-- Chỗ sai: sai ở điều kiện lọc "Dòng không khớp có một bên là NULL, và <> với NULL cho kết quả UNKNOWN, nên bị loại."
+
+
+SELECT P.ProductID AS MaSP_Products,
+       P.ProductName,
+       OD.ProductID AS MaSP_OrderDetails,
+       CASE
+           WHEN OD.ProductID IS NULL THEN N'Sản phẩm chưa từng được đặt'
+           WHEN P.ProductID IS NULL THEN N'Dòng đặt hàng trỏ tới sản phẩm không tồn tại'
+       END AS LoaiLech
+FROM [dbo].[Products] P
+FULL JOIN [dbo].[Order Details] OD ON OD.ProductID = P.ProductID
+WHERE P.ProductID IS NULL OR OD.ProductID IS NULL;
