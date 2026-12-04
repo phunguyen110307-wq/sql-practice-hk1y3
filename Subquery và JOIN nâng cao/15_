@@ -1,0 +1,15 @@
+--Đề [Nâng cao] Tìm sản phẩm KHÔNG có đơn đã giao nào (gồm cả sản phẩm chưa bán và sản phẩm
+chỉ có đơn chưa giao). Dùng NOT EXISTS, không dùng LEFT JOIN ... IS NULL.
+--Chỗ sai: quên ghi vế thứ hai của NOT EXSISTS và quên điều kiện ở subquery thứ 2
+
+
+ SELECT p.ProductID
+FROM [dbo].[Products] p
+WHERE NOT EXISTS (SELECT 1
+                  FROM [dbo].[Order Details] OD
+                  WHERE OD.ProductID = p.ProductID)
+  AND NOT EXISTS (SELECT 1
+                  FROM [dbo].[Order Details] OD
+                  JOIN [dbo].[Orders] O ON O.OrderID = OD.OrderID
+                  WHERE OD.ProductID = p.ProductID
+                    AND O.ShippedDate IS NULL);
