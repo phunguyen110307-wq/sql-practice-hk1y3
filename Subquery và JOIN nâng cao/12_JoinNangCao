@@ -1,0 +1,11 @@
+--Đề [Cơ bản] Tìm khách hàng ở Germany đã từng có đơn chưa giao (ShippedDate IS NULL). Dùng
+EXISTS.
+--Chỗ sai: Quên thêm điều kiện nối ở phần WHERE trong subquery
+
+SELECT C.CustomerID
+FROM [dbo].[Customers] C
+WHERE EXISTS (SELECT 1
+              FROM [dbo].[Orders] O
+              WHERE O.CustomerID = C.CustomerID
+                AND O.ShippedDate IS NULL)
+  AND C.Country = 'Germany';
