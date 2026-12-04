@@ -1,0 +1,9 @@
+--Đề [Nâng cao] Dùng derived table để tính tỷ trọng số đơn của mỗi nhân viên trên tổng số đơn.
+--Chỗ sai:  đếm đơn trên bảng `Employees` thay vì `Orders`, nên số đếm không phản ánh đơn hàng thật.
+
+SELECT E.EmployeeID,
+       (SELECT COUNT(*)
+        FROM [dbo].[Orders] O
+        WHERE O.EmployeeID = E.EmployeeID) * 1.0
+       / (SELECT COUNT(*) FROM [dbo].[Orders]) AS [tỷ trọng số đơn của mỗi nhân viên trên tổng số đơn]
+FROM [dbo].[Employees] E;
