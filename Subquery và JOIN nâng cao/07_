@@ -1,0 +1,6 @@
+-- Đề  [Cơ bản] Dùng derived table để liệt kê các quốc gia có hơn 5 khách hàng.
+-- Cách nghĩ: Dùng subquery ở From
+
+ SELECT t.Country
+ FROM (SELECT [Country], COUNT([CustomerID]) AS SoKhachHang FROM [dbo].[Customers] GROUP BY [Country]) AS T
+ WHERE T.SoKhachHang > 5;
