@@ -1,0 +1,15 @@
+--Đề [Trung bình] Tìm khách đã mua CẢ sản phẩm Chai (ProductID 1) VÀ Chang (ProductID 2)
+--Chỗ sai: sai hết
+
+SELECT C.CustomerID
+FROM [dbo].[Customers] C
+WHERE EXISTS (SELECT 1
+              FROM [dbo].[Orders] O
+              INNER JOIN [dbo].[Order Details] OD ON OD.OrderID = O.OrderID
+              WHERE O.CustomerID = C.CustomerID
+                AND OD.ProductID = 1)
+  AND EXISTS (SELECT 1
+              FROM [dbo].[Orders] O
+              INNER JOIN [dbo].[Order Details] OD ON OD.OrderID = O.OrderID
+              WHERE O.CustomerID = C.CustomerID
+                AND OD.ProductID = 2);
