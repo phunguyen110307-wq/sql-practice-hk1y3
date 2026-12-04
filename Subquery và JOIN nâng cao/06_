@@ -1,0 +1,15 @@
+-- Đề subquery trong FROM, lọc khách có tổng chi tiêu lớn
+--Cách nghĩ: Dùng subquery (derived table)
+
+SELECT t.CustomerID, t.SoDon, t.TongTien
+FROM (
+ SELECT o.CustomerID,
+         COUNT(DISTINCT o.OrderID) AS SoDon,
+         SUM(od.UnitPrice * od.Quantity * (1 - CAST(od.Discount AS DECIMAL(4,2)))) AS TongTien
+ FROM dbo.Orders o
+ JOIN dbo.[Order Details] od ON od.OrderID = o.OrderID
+ WHERE o.ShippedDate IS NOT NULL
+ GROUP BY o.CustomerID
+) AS t
+WHERE t.TongTien > 100000
+ORDER BY t.TongTien DESC;
