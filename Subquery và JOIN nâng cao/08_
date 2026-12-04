@@ -1,0 +1,12 @@
+--Đề [Trung bình] Dùng scalar subquery để hiển thị, cho mỗi đơn, tên khách và tổng số đơn của khách
+đó.
+
+SELECT O.OrderID,
+       (SELECT C.CompanyName
+        FROM [dbo].[Customers] C
+        WHERE C.CustomerID = O.CustomerID) AS TenKhach,
+       (SELECT COUNT(*)
+        FROM [dbo].[Orders] O2
+        WHERE O2.CustomerID = O.CustomerID) AS SoDonTatCa
+FROM [dbo].[Orders] O
+ORDER BY O.OrderID;
