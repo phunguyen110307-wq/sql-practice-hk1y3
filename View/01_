@@ -1,0 +1,15 @@
+--Đề :  [Cơ bản] Tạo view dbo.vw_DonDaGiao gồm OrderID, CompanyName, OrderDate, ShippedDate,
+chỉ các đơn có ShippedDate khác NULL. Sau đó lấy 10 đơn mới nhất.
+--Chỗ sai: Dùng row_nmuber không tối ưu
+
+CREATE OR ALTER VIEW dbo.vw_DonDaGiao AS
+SELECT O.[OrderID], C.CompanyName, O.OrderDate, O.ShippedDate,
+       ROW_NUMBER() OVER (ORDER BY O.ShippedDate DESC, O.[OrderID] DESC) AS Hang
+FROM [dbo].[Orders] O
+JOIN [dbo].[Customers] C ON C.CustomerID = O.CustomerID
+WHERE O.ShippedDate IS NOT NULL;
+GO
+
+SELECT *
+FROM dbo.vw_DonDaGiao
+WHERE Hang <= 10;
