@@ -1,0 +1,23 @@
+--Đề [Nâng cao] Dùng vw_DoanhThuKhach để tìm khách có doanh thu cao hơn mức trung bình của
+nhóm khách có doanh thu lớn hơn 0.
+--Cách nghĩ: Dùng VIEW + CTE + SUBQUERY
+
+CREATE OR ALTER VIEW dbo.vw_DoanhThuKhach AS
+WITH DoanhThuTungKhach AS (
+    SELECT O.[CustomerID], SUM(OD.[UnitPrice] * OD.[Quantity] * (1 - OD.[Discount])) AS DT
+    FROM dbo.[Order Details] OD
+    JOIN dbo.[Orders] O ON OD.[OrderID] = O.[OrderID]
+    GROUP BY O.[CustomerID]
+)
+SELECT [CustomerID], DT
+FROM DoanhThuTungKhach
+WHERE DT > (
+    SELECT AVG(DT)
+    FROM DoanhThuTungKhach
+    WHERE DT > 0
+);
+GO
+
+SELECT [CustomerID], DT
+FROM dbo.vw_DoanhThuKhach
+ORDER BY DT DESC;
