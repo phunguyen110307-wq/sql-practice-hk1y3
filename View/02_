@@ -1,0 +1,17 @@
+--Đề [Nâng cao] Dùng vw_DoanhThuKhach để tìm khách có doanh thu cao hơn mức trung bình của
+nhóm khách có doanh thu lớn hơn 0.
+--  Cách nghĩ: Dùng View + Windown fuctions
+
+CREATE OR ALTER VIEW dbo.vw_SanPhamBan AS
+SELECT P.ProductName, SUM(OD.Quantity) AS TongSL,
+       ROW_NUMBER() OVER (ORDER BY SUM(OD.Quantity) DESC) AS Hang
+FROM dbo.[Order Details] OD
+JOIN dbo.Products P ON P.ProductID = OD.ProductID
+JOIN dbo.Orders O ON O.OrderID = OD.OrderID
+WHERE O.ShippedDate IS NOT NULL
+GROUP BY P.ProductName;
+GO
+
+SELECT ProductName, TongSL
+FROM dbo.vw_SanPhamBan
+WHERE Hang <= 3;
